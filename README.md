@@ -34,3 +34,7 @@ O painel usa o sistema monocromático do onboarding, tendo como referência `zis
 - `theme.css`: componentes do painel aplicando a identidade visual.
 
 O painel abre no tema claro por padrão, seguindo as telas de referência do aplicativo. O botão no cabeçalho permite alternar os temas; `?theme=black` abre o escuro e `?theme=white` abre o claro. Fotos são apresentadas em escala de cinza por CSS. Os estados usam rótulos, preenchimento e bordas, com foco visível para teclado e respeito à preferência por movimento reduzido.
+
+## Experiência mobile
+
+Até 700 px, o painel usa uma composição própria inspirada nas telas do app do Pedro: rede ilustrativa na entrada, ações em linhas, feed de projetos, áreas da rede em blocos e pauta em lista. A barra inferior oferece Início, Projetos, Rede e Pauta; agenda, decisões, conexões, resultados e relatórios continuam disponíveis na entrada e em todas as opções. O layout se adapta ao mudar a largura da janela.

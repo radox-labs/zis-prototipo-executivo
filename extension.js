@@ -76,8 +76,8 @@
   const baseOverview=overview,baseDetail=detail;
   nav=()=>{
     document.getElementById('sideNav').innerHTML=navItems.map(([id,icon,label],i)=>`${[1,3,7].includes(i)?'<span class="nav-group">'+(i===1?'OPERAÇÃO':i===3?'REDE E IMPACTO':'ANÁLISE')+'</span>':''}<button data-page="${id}" class="${page===id?'active':''}" aria-current="${page===id?'page':'false'}"><b>${iconSvg(id)}</b>${label}</button>`).join('');
-    const mobile=navItems.slice(0,4).map(([id,icon,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><b>${iconSvg(id)}</b>${label}</button>`).join('');
-    document.getElementById('mobileNav').innerHTML=mobile+`<button data-action="menu" aria-expanded="${state.menu}"><b>${iconSvg('menu')}</b>Mais</button>`+(state.menu?`<div class="mobile-sheet"><strong>Explorar o painel</strong>${navItems.slice(4).map(([id,icon,label])=>`<button data-page="${id}"><b>${iconSvg(id)}</b>${label}</button>`).join('')}</div>`:'');
+    const mobile=[['overview','','Início'],['portfolio','','Projetos'],['network','','Rede'],['inbox','','Pauta']].map(([id,icon,label])=>`<button data-page="${id}" class="${page===id?'active':''}"><b>${iconSvg(id)}</b>${label}</button>`).join('');
+    document.getElementById('mobileNav').innerHTML=mobile;
   };
   const taskCard=t=>`<article class="task-card ${state.done.has(t.id)?'done':''}"><div class="task-main"><div class="task-top">${pill(t.type)}${pill(t.priority,t.priority==='Alta'?'hot':'')}${state.done.has(t.id)?pill('Concluída','good'):''}</div><h3>${esc(t.name)}</h3><p>${esc(t.detail)}</p><div class="task-meta">${personMini(t.owner)}<span>Prazo · ${esc(t.due)}</span></div></div><div class="task-actions"><button class="text-button" data-opportunity="${t.opportunity}">Ver contexto</button><button class="primary-button small" data-action="toggle-task" data-id="${t.id}">${state.done.has(t.id)?'Reabrir':'Marcar como resolvida'}</button></div></article>`;
   function inbox(){
@@ -144,10 +144,60 @@
   }
   overview=()=>baseOverview()+`<div class="panel stacked"><div class="panelhead"><h2>Como a ZIS transforma uma conexão em projeto</h2>${sectionLink('Explorar oportunidades','opportunities')}</div><p class="copy">Use o caso Rio–Miami para apresentar o percurso completo da necessidade até o acompanhamento do resultado.</p><div class="journey"><div><span>01</span><strong>Necessidade</strong><small>Demanda identificada no Rio</small></div><div><span>02</span><strong>Conexão</strong><small>Rede parceira em Miami</small></div><div><span>03</span><strong>Aceite</strong><small>Responsáveis e objetivo definidos</small></div><div><span>04</span><strong>Projeto</strong><small>Marcos, evidências e resultados</small></div></div><button class="primary-button" data-opportunity="corridor">Ver este percurso →</button></div><div class="quick-grid"><button data-page="inbox"><b>${iconSvg('inbox')}</b><strong>Minha pauta</strong><small>O que precisa de ação</small></button><button data-page="network"><b>${iconSvg('network')}</b><strong>Rede</strong><small>Quem pode ajudar</small></button><button data-page="impact"><b>${iconSvg('impact')}</b><strong>Resultados</strong><small>O que já foi produzido</small></button><button data-page="agenda"><b>${iconSvg('agenda')}</b><strong>Agenda</strong><small>Próximos encontros</small></button></div>`;
   detail=()=>baseDetail()+`<div class="panel stacked"><div class="panelhead"><h2>Contexto na rede</h2>${sectionLink('Explorar conexões','opportunities')}</div><p class="copy">Veja oportunidades, parceiros e próximos compromissos relacionados a este projeto.</p><div class="detail-links">${opportunities.filter(o=>o.project===selected).map(o=>`<button data-opportunity="${o.id}"><span>Conexão</span><strong>${esc(o.name)}</strong><small>${stages[o.stage]} →</small></button>`).join('')}${agenda.filter(a=>a.project===selected).map(a=>`<button data-event="${a.id}"><span>Agenda</span><strong>${esc(a.name)}</strong><small>${a.day} dez →</small></button>`).join('')}</div></div>`;
+  const mobileViewport=matchMedia('(max-width:700px)');
+  const mobileRow=(icon,label,attrs,meta='')=>`<button class="app-row" ${attrs}>${iconSvg(icon)}<span>${label}</span>${meta?`<small>${meta}</small>`:''}<b aria-hidden="true">›</b></button>`;
+  function networkDrawing(compact=false){
+    const land='M20 44 43 22 76 16 106 30 111 49 89 62 78 86 59 89 43 67ZM91 96 117 102 137 132 126 162 111 185 102 157 94 135ZM175 34 199 22 219 29 232 46 214 62 189 58ZM184 67 213 67 235 89 228 119 207 147 192 126 183 101ZM224 29 263 16 306 28 337 55 318 78 294 76 276 99 252 76 231 62ZM288 134 316 128 338 148 329 166 301 166Z';
+    const nodes=[[80,70,'M'],[210,61,'P'],[185,139,'L'],[132,126,'B'],[251,111,'R'],[167,103,'Z']];
+    return `<div class="app-network ${compact?'compact':''}"><svg viewBox="0 0 360 200" role="img" aria-label="Rede ilustrativa de pessoas e organizações conectadas entre territórios"><defs><pattern id="landDots" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="currentColor"/></pattern></defs><path d="${land}" fill="url(#landDots)" opacity=".28"/><g fill="none" stroke="currentColor" stroke-width=".7" opacity=".2"><ellipse cx="180" cy="98" rx="155" ry="78"/><ellipse cx="180" cy="98" rx="106" ry="78"/><path d="M25 98h310M44 57h272M44 139h272"/></g><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M80 70Q150 175 210 61M80 70Q105 118 132 126L167 103 210 61M132 126 185 139 251 111 210 61M167 103 185 139M80 70 251 111"/></g>${[[42,46],[102,32],[126,57],[267,37],[299,60],[319,76],[192,84],[217,96],[294,145],[116,154],[238,63],[59,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.8" fill="currentColor"/>`).join('')}${nodes.map(([x,y,n])=>`<g><circle cx="${x}" cy="${y}" r="${n==='Z'?15:12}" fill="var(--ink)" stroke="var(--sheet)" stroke-width="2"/><text x="${x}" y="${y+3}" text-anchor="middle" fill="var(--sheet)" font-size="9" font-family="Helvetica,Arial" font-weight="600">${n}</text></g>`).join('')}<g fill="currentColor" font-family="Helvetica,Arial" font-size="9" font-weight="600"><text x="30" y="32">Empresas</text><text x="198" y="17">Universidades</text><text x="267" y="118">Governos</text></g></svg><span class="app-network-caption">Pessoas diferentes. Uma rede em movimento.</span></div>`;
+  }
+  const appTitle=(title,sub='')=>`<h1 class="app-title">${title}</h1>${sub?`<p class="app-sub">${sub}</p>`:''}`;
+  function mobileHome(){
+    const pending=tasks.filter(t=>!state.done.has(t.id)).length;
+    return `<div class="app-home">${networkDrawing()}<div class="app-question"><h1>O que precisa avançar?</h1><span class="app-initial">Z</span></div><div class="app-actions">${mobileRow('portfolio','Acompanhar projetos','data-page="portfolio"',projects.length)}${mobileRow('opportunities','Articular uma conexão','data-page="opportunities"')}${mobileRow('network','Conhecer a rede','data-page="network"')}${mobileRow('inbox','Resolver pendências','data-page="inbox"',pending)}${mobileRow('impact','Ver os resultados','data-page="impact"')}</div><div class="app-next"><span>Na pauta da coordenação</span><button data-event="a4"><strong>Encontro Rio–Miami</strong><small>15 dez · Apresentação do primeiro ciclo</small><b>›</b></button></div><button class="app-all-options" data-page="explore">Agenda, decisões e relatórios <span>›</span></button></div>`;
+  }
+  function mobileProjects(){
+    const shown=filter==='Todos'?projects:projects.filter(p=>p.status===filter);
+    return appTitle('Projetos','Cada conexão ganha um objetivo, pessoas e continuidade.')+`<div class="filters app-filters">${['Todos','Em andamento','Atenção','Planejamento'].map(f=>`<button data-filter="${f}" class="${filter===f?'active':''}">${f}</button>`).join('')}</div><div class="app-feed">${shown.map(p=>{const d=directory[p.id];return `<article class="app-project"><div class="app-byline">${photo(d.face)}<span><strong>${esc(d.name)}</strong><small>${esc(p.territory)}</small></span>${pill(p.status)}</div><button class="app-project-open" data-project="${p.id}"><img src="assets/${p.id}.jpg" alt="Imagem ilustrativa de ${esc(p.name)}"><h2>${esc(p.name)}</h2><p>${esc(p.summary)}</p><span>Ver o projeto <b>›</b></span></button></article>`}).join('')}</div>`;
+  }
+  function mobileConnections(){
+    const shown=opportunities.filter(o=>state.stageFilter==='Todas'||stages[o.stage]===state.stageFilter);
+    return appTitle('Conexões','Quem precisa encontra quem pode ajudar.')+`<div class="filters app-filters">${['Todas',...stages].map(s=>`<button data-action="stage-filter" data-value="${s}" class="${state.stageFilter===s?'active':''}">${s}</button>`).join('')}</div><div class="app-stories">${shown.map(o=>`<button class="app-story" data-opportunity="${o.id}"><div class="app-connection"><span class="app-initial">${esc(org(o.from).name[0])}</span><i></i><span class="app-initial">${esc(org(o.to).name[0])}</span>${pill(stages[o.stage])}</div><h2>${esc(o.name)}</h2><p>${esc(o.need)}</p><span class="app-story-link">Conhecer esta conexão <b>›</b></span></button>`).join('')}</div>`;
+  }
+  function mobilePauta(){
+    const pending=tasks.filter(t=>!state.done.has(t.id));
+    const shown=tasks.filter(t=>state.taskFilter==='Todas'||(state.taskFilter==='Pendentes'?!state.done.has(t.id):state.taskFilter==='Concluídas'?state.done.has(t.id):t.type===state.taskFilter));
+    return appTitle('Sua pauta',`${pending.length} assuntos esperam uma decisão da coordenação.`)+`<div class="filters app-filters">${['Pendentes','Concluídas','Todas'].map(f=>`<button data-action="task-filter" data-value="${f}" class="${state.taskFilter===f?'active':''}">${f}</button>`).join('')}</div><div class="app-task-list">${shown.map(t=>`<article class="app-task"><div class="app-byline">${photo(t.owner)}<span><strong>${esc(person(t.owner)[0])}</strong><small>${esc(t.type)} · ${esc(t.due)}</small></span>${t.priority==='Alta'?'<span class="app-priority">Prioridade</span>':''}</div><h2>${esc(t.name)}</h2><p>${esc(t.detail)}</p><div class="app-task-buttons"><button class="text-button" data-opportunity="${t.opportunity}">Ver contexto ›</button><button class="app-resolve" data-action="toggle-task" data-id="${t.id}">${state.done.has(t.id)?'Reabrir':'Resolver'} <span aria-hidden="true">✓</span></button></div></article>`).join('')||'<p class="app-sub">Nenhum assunto neste filtro.</p>'}</div>`;
+  }
+  function mobileNetwork(){
+    const q=state.networkQuery.toLocaleLowerCase('pt-BR');
+    const list=state.networkType==='Organizações'?organizations.filter(o=>[o.name,o.type,o.territory,o.capability].some(x=>x.toLocaleLowerCase('pt-BR').includes(q))).map(orgCard):people.map((p,i)=>({p,i})).filter(({p})=>p.join(' ').toLocaleLowerCase('pt-BR').includes(q)).map(({p,i})=>personCard(p,i));
+    return appTitle('A rede')+`<div class="app-sector-grid">${[['portfolio','Empresas','Empresas'],['network','Territórios','territorial'],['opportunities','Tecnologia','Tecnologia'],['impact','Saúde','Saúde']].map(([i,n,v])=>`<button data-action="network-focus" data-value="${v}" class="${state.networkQuery===v?'selected':''}">${iconSvg(i)}<strong>${n}</strong></button>`).join('')}</div><div class="filters app-filters">${['Organizações','Pessoas'].map(f=>`<button data-action="network-type" data-value="${f}" class="${state.networkType===f?'active':''}">${f}</button>`).join('')}<button data-action="network-focus" data-value="">Todas</button></div><label class="search-field app-search"><span>Encontrar na rede</span><input id="networkSearch" type="search" placeholder="Nome, lugar ou capacidade" value="${esc(state.networkQuery)}"></label><div class="app-directory">${list.join('')||'<p class="app-sub">Nenhum participante encontrado.</p>'}</div>`;
+  }
+  function mobileResults(){
+    return appTitle('Resultados')+`<div class="app-balance"><span>Da conexão à ação</span><strong>1 projeto iniciado</strong><p>Duas redes aceitaram construir juntas o primeiro ciclo Rio–Miami.</p></div><div class="app-result-actions">${mobileRow('portfolio','Abrir o projeto','data-project="rio"')}${mobileRow('opportunities','Ver como começou','data-opportunity="corridor"')}</div><h2 class="app-section-heading">O que a rede já produziu</h2>${impact.map(x=>`<button class="app-result-row" data-project="${x.project}"><span>${iconSvg('impact')}</span><div><strong>${esc(x.label)}</strong><small>${esc(project(x.project).name)}</small></div><b>${esc(x.value)}</b></button>`).join('')}<p class="app-footnote">Resultados ilustrativos. Cada registro leva ao projeto e às suas evidências.</p>`;
+  }
+  function mobileAgenda(){
+    return appTitle('Próximos encontros','O que foi combinado tem lugar na agenda.')+`<div class="app-agenda">${agenda.map(a=>`<button data-event="${a.id}"><time><strong>${a.day}</strong><small>DEZ</small></time><span><strong>${esc(a.name)}</strong><small>${esc(a.time)} · ${esc(a.place)}</small><small>${esc(person(a.owner)[0])}</small></span><b>›</b></button>`).join('')}</div>`;
+  }
+  function mobileExplore(){return appTitle('O que você quer acompanhar?')+`<div class="app-actions">${navItems.filter(([id])=>id!=='overview').map(([id,i,n])=>mobileRow(id,n,`data-page="${id}"`)).join('')}</div>`;}
+
   render=()=>{
     nav();
+    document.body.dataset.view=page;
     const views={overview,inbox,portfolio,opportunities:opportunitiesPage,'opportunity-detail':opportunityDetail,network:networkPage,'entity-detail':entityDetail,'person-detail':entityDetail,impact:impactPage,agenda:agendaPage,'event-detail':eventDetail,decisions:decisionPage,reports,detail};
-    document.getElementById('view').innerHTML=(views[page]||overview)();
+    const mobileViews={overview:mobileHome,portfolio:mobileProjects,inbox:mobilePauta,opportunities:mobileConnections,network:mobileNetwork,impact:mobileResults,agenda:mobileAgenda,explore:mobileExplore};
+    document.getElementById('view').innerHTML=(mobileViewport.matches ? mobileViews[page]||views[page]||mobileHome : views[page]||overview)();
+    const top=document.querySelector('.top');
+    if(mobileViewport.matches){
+      top.innerHTML=`<button class="app-menu" data-page="${page==='overview'?'explore':'overview'}">${page==='overview'?'ZIS':'‹ Menu'}</button><span class="app-demo">Demonstração · rede ilustrativa</span>`;
+    }else{
+      top.innerHTML='<strong>ZIS / Portfólio de iniciativas</strong><div class="who"><span>Demo · dados simulados</span><button id="themeToggle" class="theme-toggle" type="button">Tema escuro</button><span class="avatar">Z</span></div>';
+      applyAppearance();
+    }
+    let footer=document.querySelector('.app-footer');
+    if(!footer){footer=document.createElement('div');footer.className='app-footer';document.querySelector('.main').appendChild(footer)}
+    footer.innerHTML='<span>ZIS · Coordenação da rede</span><span>Protótipo ilustrativo</span>';
     window.scrollTo(0,0);
   };
   document.addEventListener('click',e=>{
@@ -164,7 +214,8 @@
     else if(d.action==='toggle-task'){state.done.has(d.id)?state.done.delete(d.id):state.done.add(d.id)}
     else if(d.action==='task-filter')state.taskFilter=d.value;
     else if(d.action==='stage-filter')state.stageFilter=d.value;
-    else if(d.action==='network-type')state.networkType=d.value;
+    else if(d.action==='network-type'){state.networkType=d.value;state.networkQuery=''}
+    else if(d.action==='network-focus'){state.networkType='Organizações';state.networkQuery=d.value===state.networkQuery?'':d.value;page='network'}
     else if(d.action==='impact-filter')state.impactFilter=d.value;
     else if(d.action==='agenda-filter')state.agendaFilter=d.value;
     else if(d.action==='advance-opportunity'){const o=opp(d.id);if(o&&o.stage<3)o.stage++}
@@ -172,5 +223,6 @@
   },true);
   document.addEventListener('click',e=>{if(e.target.closest('[data-page]'))state.menu=false},true);
   document.addEventListener('change',e=>{if(e.target.id==='networkSearch'){state.networkQuery=e.target.value;render()}});
+  mobileViewport.addEventListener('change',render);
   render();
 })();
