@@ -1,16 +1,26 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#000000"><meta name="color-scheme" content="light dark"><title>ZIS — Visão executiva</title>
-<link rel="stylesheet" href="design-system.css"><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="extension.css"><link rel="stylesheet" href="theme.css"></head><body><div class="shell"><aside class="side"><div class="brand">ZIS<small>VISÃO EXECUTIVA</small></div><nav class="nav" id="sideNav"></nav><div class="sidefoot"><strong>Protótipo conceitual</strong><br>Todos os projetos, números, comentários e evidências nesta tela são exemplos para apresentação.</div></aside><div class="main"><header class="top"><strong>ZIS / Portfólio de iniciativas</strong><div class="who"><span>Demo · dados simulados</span><span class="avatar">Z</span></div></header><main class="content" id="view"></main></div></div><nav class="mobileNav" id="mobileNav"></nav>
+<html lang="pt-BR" data-theme="white"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><meta name="color-scheme" content="light dark"><title>ZIS — Visão executiva</title>
+<link rel="stylesheet" href="design-system.css"><link rel="stylesheet" href="layout.css"><link rel="stylesheet" href="extension.css"><link rel="stylesheet" href="theme.css"></head><body><div class="shell"><aside class="side"><div class="brand">ZIS<small>VISÃO EXECUTIVA</small></div><nav class="nav" id="sideNav"></nav><div class="sidefoot"><strong>Protótipo conceitual</strong><br>Todos os projetos, números, comentários e evidências nesta tela são exemplos para apresentação.</div></aside><div class="main"><header class="top"><strong>ZIS / Portfólio de iniciativas</strong><div class="who"><span>Demo · dados simulados</span><button id="themeToggle" class="theme-toggle" type="button">Tema escuro</button><span class="avatar">Z</span></div></header><main class="content" id="view"></main></div></div><nav class="mobileNav" id="mobileNav"></nav>
 <script>
-const appearance = new URLSearchParams(location.search).get("theme");
-if (appearance === "white" || appearance === "black") document.documentElement.dataset.theme = appearance;
-const systemAppearance = matchMedia("(prefers-color-scheme: dark)");
-function syncThemeColor() {
-  const dark = appearance === "black" || (appearance !== "white" && systemAppearance.matches);
-  document.querySelector('meta[name="theme-color"]').content = dark ? "#000000" : "#ffffff";
+let appearance = new URLSearchParams(location.search).get("theme") === "black" ? "black" : "white";
+function applyAppearance() {
+  document.documentElement.dataset.theme = appearance;
+  document.querySelector('meta[name="theme-color"]').content = appearance === "black" ? "#000000" : "#ffffff";
+  const toggle = document.getElementById("themeToggle");
+  toggle.textContent = appearance === "black" ? "Tema claro" : "Tema escuro";
+  toggle.setAttribute("aria-label", "Ativar " + (appearance === "black" ? "tema claro" : "tema escuro"));
 }
-syncThemeColor();
-systemAppearance.addEventListener("change", syncThemeColor);
+document.addEventListener("click", event => {
+  if (!event.target.closest("#themeToggle")) return;
+  event.stopImmediatePropagation();
+  appearance = appearance === "black" ? "white" : "black";
+  const url = new URL(location.href);
+  if (appearance === "white") url.searchParams.delete("theme");
+  else url.searchParams.set("theme", "black");
+  history.replaceState(null, "", url);
+  applyAppearance();
+}, true);
+applyAppearance();
 
 const projects=[
 {id:'rio',name:'Rio–Miami Network',tag:'Corredor',territory:'Rio de Janeiro · Miami',status:'Em andamento',progress:68,owner:'Coordenação ZIS',orgs:12,updated:'Há 2 dias',summary:'Articulação de empresas, instituições e competências dos dois lados do corredor para transformar demandas qualificadas em projetos conjuntos.',milestone:'Validar as primeiras conexões institucionais',risk:'Definir quais organizações participarão do primeiro ciclo.',notes:[['Marina · coordenação','As duas redes locais enviaram uma lista inicial de capacidades. Falta consolidar prioridades para o próximo encontro.','Há 2 dias'],['Paulo · articulação','Sugiro começar com casos em que ambos os lados já tenham um responsável definido.','Há 5 dias']],evidence:[['Mapa de participantes','Versão 0.3 · documento'],['Registro da reunião de alinhamento','Ata · PDF'],['Cartas de interesse','3 arquivos · pasta']],report:'O corredor tem boa adesão inicial. A principal decisão é fechar o escopo do primeiro grupo de projetos e confirmar responsáveis em cada território.'},

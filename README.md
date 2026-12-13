@@ -33,4 +33,4 @@ O painel usa o sistema monocromático do onboarding, tendo como referência `zis
 - `layout.css` e `extension.css`: estrutura e responsividade das telas.
 - `theme.css`: componentes do painel aplicando a identidade visual.
 
-O tema acompanha a aparência do dispositivo. Use `?theme=black` ou `?theme=white` para fixar a aparência, como no onboarding. Fotos são apresentadas em escala de cinza por CSS. Os estados usam rótulos, preenchimento e bordas, com foco visível para teclado e respeito à preferência por movimento reduzido.
+O painel abre no tema claro por padrão, seguindo as telas de referência do aplicativo. O botão no cabeçalho permite alternar os temas; `?theme=black` abre o escuro e `?theme=white` abre o claro. Fotos são apresentadas em escala de cinza por CSS. Os estados usam rótulos, preenchimento e bordas, com foco visível para teclado e respeito à preferência por movimento reduzido.
