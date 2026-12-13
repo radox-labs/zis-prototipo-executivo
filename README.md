@@ -6,7 +6,7 @@ Todos os projetos, nomes, retratos, números, comentários e imagens são **ilus
 
 ## Abrir localmente
 
-Abra `index.html` em um navegador. O painel não requer instalação ou servidor. Os arquivos `extension.css` e `extension.js` devem permanecer ao lado de `index.html`.
+Abra `index.html` em um navegador. O painel não requer instalação ou servidor. Todos os arquivos CSS e `extension.js` devem permanecer ao lado de `index.html`.
 
 ## Percurso recomendado para a apresentação
 
@@ -24,3 +24,13 @@ Ao conectar este repositório, escolha a branch `main`, deixe o preset como **No
 ## Publicar na Vercel
 
 O site também funciona na Vercel com preset **Other**, sem comando de build e com `index.html` na raiz. O plano Hobby não permite integrar automaticamente um repositório privado de uma organização GitHub; para manter esse fluxo gratuito, use o Cloudflare Pages ou publique os arquivos manualmente.
+
+## Identidade visual
+
+O painel usa o sistema monocromático do onboarding, tendo como referência `zis-onboarding/samples/2026-12-13 app v1/index.html` e a versão publicada consultada em 13/12/2026.
+
+- `design-system.css`: tokens de cores, tipografia, raios e movimento do onboarding.
+- `layout.css` e `extension.css`: estrutura e responsividade das telas.
+- `theme.css`: componentes do painel aplicando a identidade visual.
+
+O tema acompanha a aparência do dispositivo. Use `?theme=black` ou `?theme=white` para fixar a aparência, como no onboarding. Fotos são apresentadas em escala de cinza por CSS. Os estados usam rótulos, preenchimento e bordas, com foco visível para teclado e respeito à preferência por movimento reduzido.
